@@ -751,7 +751,13 @@ class _BaseConcurrentMapAsyncIterable(
     ABC,
     AsyncIterable[Union[U, ExceptionContainer]],
 ):
-    __slots__ = ("iterator", "concurrency", "_context_manager", "_future_results")
+    __slots__ = (
+        "iterator",
+        "concurrency",
+        "_context_manager",
+        "_future_results",
+        "_lock",
+    )
 
     def __init__(
         self,
@@ -763,23 +769,16 @@ class _BaseConcurrentMapAsyncIterable(
         self.iterator = iterator
         self.concurrency = concurrency
         self._context_manager = context_manager or noop_context_manager()
-        self._future_results: FutureResults[Union[U, ExceptionContainer]] = (
-            FDFOFutureResults() if as_completed else FIFOFutureResults()
-        )
+        self._future_results: FutureResults[
+            Tuple[Union[U, ExceptionContainer], ...]
+        ] = FDFOFutureResults() if as_completed else FIFOFutureResults()
+        self._lock: Optional[asyncio.Lock] = None
 
     @abstractmethod
-    def _launch_task(self, elem: T) -> "Future[Union[U, ExceptionContainer]]": ...
+    async def _task(self) -> Tuple[Union[U, ExceptionContainer], ...]: ...
 
-    async def _next_future(
-        self,
-    ) -> Optional["Future[Union[U, ExceptionContainer]]"]:
-        try:
-            elem = await self.iterator.__anext__()
-        except StopAsyncIteration:
-            return None
-        except Exception as e:
-            return FutureResult(ExceptionContainer(e))
-        return self._launch_task(elem)
+    def _launch_task(self) -> "Future[Tuple[Union[U, ExceptionContainer], ...]]":
+        return asyncio.create_task(self._task())
 
     async def __aiter__(
         self,
@@ -787,20 +786,16 @@ class _BaseConcurrentMapAsyncIterable(
         with self._context_manager:
             # queue tasks up to buffersize
             while len(self._future_results) < self.concurrency:
-                future = await self._next_future()
-                if not future:
-                    # no more tasks to queue
-                    break
-                self._future_results.add(future)
-                del future
+                self._future_results.add(self._launch_task())
 
             # queue, wait, yield
             while self._future_results:
-                future = await self._next_future()
-                if future:
-                    self._future_results.add(future)
-                    del future
-                yield await self._future_results.__anext__()
+                self._future_results.add(self._launch_task())
+                results = await self._future_results.__anext__()
+                for result in results:
+                    yield result
+                if not results:
+                    return
 
 
 class _AsyncConcurrentMapAsyncIterable(_BaseConcurrentMapAsyncIterable[T, U]):
@@ -817,13 +812,18 @@ class _AsyncConcurrentMapAsyncIterable(_BaseConcurrentMapAsyncIterable[T, U]):
         self.into = ExceptionContainer.awrap(into)
         self._semaphore: Optional[asyncio.Semaphore] = None
 
-    async def _semaphored(self, elem: T) -> Union[U, ExceptionContainer]:
+    async def _task(self) -> Tuple[Union[U, ExceptionContainer], ...]:
         self._semaphore = self._semaphore or asyncio.Semaphore(self.concurrency)
+        self._lock = self._lock or asyncio.Lock()
+        try:
+            async with self._lock:
+                elem = await self.iterator.__anext__()
+        except StopIteration:
+            return ()
+        except Exception as e:
+            return (ExceptionContainer(e),)
         async with self._semaphore:
-            return await self.into(elem)
-
-    def _launch_task(self, elem: T) -> "Future[Union[U, ExceptionContainer]]":
-        return asyncio.create_task(self._semaphored(elem))
+            return (await self.into(elem),)
 
 
 class AsyncConcurrentMapAsyncIterator(RaisingAsyncIterator[U]):
@@ -868,9 +868,19 @@ class _ExecutorConcurrentMapAsyncIterable(_BaseConcurrentMapAsyncIterable[T, U])
                 iterator, getattr(self._executor, "_max_workers"), as_completed
             )
 
-    def _launch_task(self, elem: T) -> "Future[Union[U, ExceptionContainer]]":
-        return asyncio.get_running_loop().run_in_executor(
-            self._executor, self.into, elem
+    async def _task(self) -> Tuple[Union[U, ExceptionContainer], ...]:
+        self._lock = self._lock or asyncio.Lock()
+        try:
+            async with self._lock:
+                elem = await self.iterator.__anext__()
+        except StopIteration:
+            return ()
+        except Exception as e:
+            return (ExceptionContainer(e),)
+        return (
+            await asyncio.get_running_loop().run_in_executor(
+                self._executor, self.into, elem
+            ),
         )
 
 

@@ -1,6 +1,6 @@
 import datetime
 import queue
-from threading import Semaphore, Thread
+from threading import Lock, Semaphore, Thread
 import time
 from abc import ABC, abstractmethod
 from collections import defaultdict, deque
@@ -668,6 +668,7 @@ class _ConcurrentMapIterable(
         "_executor",
         "_context_manager",
         "_future_results",
+        "_lock",
     )
 
     def __init__(
@@ -679,10 +680,11 @@ class _ConcurrentMapIterable(
     ) -> None:
         self.iterator = iterator
         self.into = ExceptionContainer.wrap(into)
-        self._future_results: FutureResults[Union[U, ExceptionContainer]] = (
-            FDFOFutureResults() if as_completed else FIFOFutureResults()
-        )
+        self._future_results: FutureResults[
+            Tuple[Union[U, ExceptionContainer], ...]
+        ] = FDFOFutureResults() if as_completed else FIFOFutureResults()
         self._context_manager: ContextManager
+        self._lock = Lock()
         if isinstance(concurrency, int):
             self._executor: Executor = ThreadPoolExecutor(max_workers=concurrency)
             self.concurrency = concurrency
@@ -692,38 +694,32 @@ class _ConcurrentMapIterable(
             self.concurrency = getattr(self._executor, "_max_workers")
             self._context_manager = noop_context_manager()
 
-    def _launch_task(self, elem: T) -> "Future[Union[U, ExceptionContainer]]":
-        return self._executor.submit(self.into, elem)
+    def _launch_task(self) -> "Future[Tuple[Union[U, ExceptionContainer], ...]]":
+        return self._executor.submit(self._task)
 
-    def _next_future(
-        self,
-    ) -> Optional["Future[Union[U, ExceptionContainer]]"]:
+    def _task(self) -> Tuple[Union[U, ExceptionContainer], ...]:
         try:
-            elem = self.iterator.__next__()
+            with self._lock:
+                elem = self.iterator.__next__()
         except StopIteration:
-            return None
+            return ()
         except Exception as e:
-            return FutureResult(ExceptionContainer(e))
-        return self._launch_task(elem)
+            return (ExceptionContainer(e),)
+        return (self.into(elem),)
 
     def __iter__(self) -> Iterator[Union[U, ExceptionContainer]]:
         with self._context_manager:
             # queue tasks up to buffersize
             while len(self._future_results) < self.concurrency:
-                future = self._next_future()
-                if not future:
-                    # no more tasks to queue
-                    break
-                self._future_results.add(future)
-                del future
+                self._future_results.add(self._launch_task())
 
             # queue, wait, yield
             while self._future_results:
-                future = self._next_future()
-                if future:
-                    self._future_results.add(future)
-                    del future
-                yield self._future_results.__next__()
+                self._future_results.add(self._launch_task())
+                results = self._future_results.__next__()
+                yield from results
+                if not results:
+                    break
 
 
 class ConcurrentMapIterator(RaisingIterator[U]):
