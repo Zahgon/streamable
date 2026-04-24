@@ -213,8 +213,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
         """
 
         async def consume():
-            async for _ in self:
-                pass
+            pass
 
         yield from (consume().__await__())
         return self
@@ -296,7 +295,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             # the stream remains the same, it's for type checkers only
             assert dicts is docs
         """
-        return cast(stream[U], self)
+        pass
 
     def buffer(
         self,
@@ -327,8 +326,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             time.sleep(1e-3)
             assert pulled == [0, 1, 2, 3, 4, 5]
         """
-        validate_int(up_to, gte=1, name="up_to")
-        return BufferStream(self, up_to)
+        pass
 
     @overload
     def catch(
@@ -449,14 +447,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
 
             assert list(inverses) == []
         """
-        return CatchStream(
-            cast("stream[Union[T, U]]", self),
-            errors,
-            where=where,
-            replace=replace,
-            do=do,
-            stop=stop,
-        )
+        pass
 
     @overload
     def do(
@@ -518,11 +509,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             assert list(storing_ints) == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
             assert state == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
         """
-        if isinstance(concurrency, int):
-            validate_int(concurrency, gte=1, name="concurrency")
-        else:
-            validate_concurrency_executor(concurrency, effect, fn_name="effect")
-        return DoStream(self, effect, concurrency, as_completed)
+        pass
 
     def filter(
         self,
@@ -687,8 +674,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             chars: stream[str] = stream(["hel", "lo", "!"]).flatten(concurrency=2)
             assert list(chars) == ["h", "l", "e", "o", "l", "!"]
         """
-        validate_int(concurrency, gte=1, name="concurrency")
-        return FlattenStream(self, concurrency)
+        pass
 
     @overload
     def group(
@@ -770,11 +756,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
 
             assert list(ints_by_parity) == [("even", [0, 2, 4, 6, 8]), ("odd", [1, 3, 5, 7, 9])]
         """
-        if up_to is not None:
-            validate_int(up_to, gte=1, name="up_to")
-        if within is not None:
-            validate_positive_timedelta(within, name="within")
-        return GroupStream(self, up_to, within, by)
+        pass
 
     @overload
     def map(
@@ -938,11 +920,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             observed_ints = stream(range(10)).observe("ints", do=logs.append)
             observed_ints = stream(range(10)).observe("ints", do=print)
         """
-        if isinstance(every, int):
-            validate_int(every, gte=1, name="every")
-        elif isinstance(every, datetime.timedelta):
-            validate_positive_timedelta(every, name="every")
-        return ObserveStream(self, subject, every, do)
+        pass
 
     @overload
     def skip(self, until: int) -> "stream[T]": ...
@@ -976,9 +954,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             ints_after_5: stream[int] = stream(range(10)).skip(until=lambda n: n >= 5)
             assert list(ints_after_5) == [5, 6, 7, 8, 9]
         """
-        if isinstance(until, int):
-            validate_int(until, gte=0, name="until")
-        return SkipStream(self, until)
+        pass
 
     @overload
     def take(self, until: int) -> "stream[T]": ...
@@ -1012,9 +988,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             first_5_ints: stream[int] = stream(range(10)).take(until=lambda n: n == 5)
             assert list(first_5_ints) == [0, 1, 2, 3, 4]
         """
-        if isinstance(until, int):
-            validate_int(until, gte=0, name="until")
-        return TakeStream(self, until)
+        pass
 
     def throttle(
         self,
@@ -1042,9 +1016,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             # takes 3 seconds
             assert list(throttled_ints) == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
         """
-        validate_int(up_to, gte=1, name="up_to")
-        validate_positive_timedelta(per, name="per")
-        return ThrottleStream(self, up_to, per)
+        pass
 
 
 class DownStream(stream[U], Generic[T, U]):

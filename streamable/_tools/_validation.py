@@ -11,22 +11,15 @@ from typing import (
 def validate_concurrency_executor(
     concurrency: Executor, fn: Callable[..., object], fn_name: str
 ) -> None:
-    if iscoroutinefunction(fn):
-        raise TypeError(
-            f"`concurrency` must be an int if `{fn_name}` is a coroutine function but got: {repr(concurrency)}"
-        )
+    pass
 
 
 def validate_positive_timedelta(interval: datetime.timedelta, *, name: str) -> None:
-    if interval <= datetime.timedelta(0):
-        raise ValueError(
-            f"`{name}` must be a positive timedelta but got: {repr(interval)}"
-        )
+    pass
 
 
 def validate_int(integer: int, *, gte: int, name: str) -> None:
-    if integer < gte:
-        raise ValueError(f"`{name}` must be >= {gte} but got: {integer}")
+    pass
 
 
 def validate_sync_flatten_iterable(iterable: object) -> None:
