@@ -15,13 +15,12 @@ AsyncFunction = Callable[[T], Coroutine[object, object, R]]
 
 # `builtins.anext` for pre 3.10
 async def anext(aiterator: AsyncIterator[T]) -> T:  # pragma: nocover
-    return await aiterator.__anext__()
+    pass
 
 
 async def awaitable_to_coroutine(aw: Awaitable[T]) -> T:
-    return await aw
+    pass
 
 
 async def empty_aiter() -> AsyncIterator[Any]:
-    return
-    yield  # pragma: no cover
+    pass

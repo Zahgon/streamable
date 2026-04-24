@@ -58,7 +58,7 @@ def filter(
     where: Union[Callable[[T], object]],
     iterator: Iterator[T],
 ) -> Iterator[T]:
-    return builtins.filter(where, iterator)
+    pass
 
 
 def flatten(
@@ -104,15 +104,7 @@ def map(
     concurrency: Union[int, Executor] = 1,
     as_completed: bool = False,
 ) -> Iterator[U]:
-    if concurrency == 1:
-        return builtins.map(into, iterator)
-    else:
-        return _iterators.ConcurrentMapIterator(
-            iterator,
-            cast(Callable[[T], U], into),
-            concurrency=concurrency,
-            as_completed=as_completed,
-        )
+    pass
 
 
 def observe(

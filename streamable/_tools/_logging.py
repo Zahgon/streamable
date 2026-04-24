@@ -3,9 +3,7 @@ import time
 
 
 def logfmt_str_escape(value: str) -> str:
-    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
-    modified = not escaped or " " in escaped or escaped != value
-    return f'"{escaped}"' if modified else escaped
+    pass
 
 
 def setup_logger() -> None:

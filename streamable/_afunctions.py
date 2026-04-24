@@ -61,7 +61,7 @@ def filter(
     where: Union[Callable[[T], object], AsyncFunction[T, object]],
     aiterator: AsyncIterator[T],
 ) -> AsyncIterator[T]:
-    return _aiterators.FilterAsyncIterator(aiterator, asyncify(where))
+    pass
 
 
 def flatten(
@@ -114,22 +114,7 @@ def map(
     concurrency: Union[int, Executor] = 1,
     as_completed: bool = False,
 ) -> AsyncIterator[U]:
-    if concurrency == 1:
-        return _aiterators.MapAsyncIterator(aiterator, asyncify(into))
-    if iscoroutinefunction(into):
-        return _aiterators.AsyncConcurrentMapAsyncIterator(
-            aiterator,
-            cast(AsyncFunction[T, U], into),
-            concurrency=cast(int, concurrency),
-            as_completed=as_completed,
-        )
-    else:
-        return _aiterators.ExecutorConcurrentMapAsyncIterator(
-            aiterator,
-            cast(Callable[[T], U], into),
-            concurrency=concurrency,
-            as_completed=as_completed,
-        )
+    pass
 
 
 def observe(

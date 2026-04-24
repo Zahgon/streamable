@@ -46,7 +46,7 @@ class FIFOFutureResults(FutureResults[T]):
         return len(self._futures)
 
     def add(self, future: "Future[T]") -> None:
-        return self._futures.append(future)
+        pass
 
     def __next__(self) -> T:
         return self._futures.popleft().result()
@@ -69,11 +69,10 @@ class FDFOFutureResults(FutureResults[T]):
         return self._n_futures
 
     def _done_callback(self, future: "Future[T]") -> None:
-        self._results.put_nowait(future.result())
+        pass
 
     def add(self, future: "Future[T]") -> None:
-        future.add_done_callback(self._done_callback)
-        self._n_futures += 1
+        pass
 
     def __next__(self) -> T:
         result = self._results.get()

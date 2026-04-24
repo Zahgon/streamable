@@ -78,8 +78,8 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
     Args:
         source (``Iterable[T] | AsyncIterable[T] | Callable[[], T] | Callable[[], Coroutine[object, object, T]]``):
 
-          ‣ ``Iterable[T] | AsyncIterable[T]``: A new iterator is created from this iterable for each stream iteration.
-          ‣ ``Callable[[], T] | Callable[[], Coroutine[object, object, T]]``: Function called sequentially to get the next element.
+          â€£ ``Iterable[T] | AsyncIterable[T]``: A new iterator is created from this iterable for each stream iteration.
+          â€£ ``Callable[[], T] | Callable[[], Coroutine[object, object, T]]``: Function called sequentially to get the next element.
 
     Returns:
         ``stream[T]``: Stream wrapping the ``source``.
@@ -141,7 +141,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
         Returns:
             ``stream | None``
         """
-        return self._upstream
+        pass
 
     @property
     def source(self) -> Union[Iterable, AsyncIterable, Callable]:
@@ -151,7 +151,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
         Returns:
             ``Iterable | AsyncIterable | Callable``
         """
-        return self._source
+        pass
 
     def __iter__(self) -> Iterator[T]:
         if self.accept(InvolvesAsyncVisitor()):
@@ -248,7 +248,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
         Returns:
             ``V``: Result of the visitor's traversal.
         """
-        return visitor.visit_stream(self)
+        pass
 
     def pipe(
         self,
@@ -275,7 +275,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             pokemons: stream[str] = ...
             pokemons.pipe(pl.DataFrame, schema=["name"]).write_csv("pokemons.csv")
         """
-        return into(self, *args, **kwargs)
+        pass
 
     def cast(self, into: Type[U]) -> "stream[U]":
         """
@@ -499,14 +499,14 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
 
             concurrency (``int | Executor``, optional): Concurrency control:
 
-              ‣ ``1`` (default): Sequential processing.
-              ‣ ``int > 1``: Concurrent via ``concurrency`` threads or async tasks if ``effect`` is async.
-              ‣ ``Executor``: Uses the provided executor (e.g., a ``ProcessPoolExecutor``), the concurrency is the number of workers.
+              â€£ ``1`` (default): Sequential processing.
+              â€£ ``int > 1``: Concurrent via ``concurrency`` threads or async tasks if ``effect`` is async.
+              â€£ ``Executor``: Uses the provided executor (e.g., a ``ProcessPoolExecutor``), the concurrency is the number of workers.
 
             as_completed (``bool``, optional): Order of elements:
 
-              ‣ ``False`` (default): Preserve upstream order.
-              ‣ ``True``: Yield elements in the order their side effects complete.
+              â€£ ``False`` (default): Preserve upstream order.
+              â€£ ``True``: Yield elements in the order their side effects complete.
 
         Returns:
             ``stream[T]``: Upstream with side effects.
@@ -542,7 +542,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             even_ints: stream[int] = stream(range(10)).filter(lambda n: n % 2 == 0)
             assert list(even_ints) == [0, 2, 4, 6, 8]
         """
-        return FilterStream(self, where)
+        pass
 
     @overload
     def flatten(
@@ -673,8 +673,8 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
         Args:
             concurrency (``int``, optional): Concurrency control:
 
-              ‣ ``1`` (default): Flatten each upstream iterable before moving on to the next one.
-              ‣ ``int > 1``: Flatten ``concurrency`` upstream iterables at a time in a round-robin fashion (via threads, or via async tasks for ``AsyncIterable`` elements).
+              â€£ ``1`` (default): Flatten each upstream iterable before moving on to the next one.
+              â€£ ``int > 1``: Flatten ``concurrency`` upstream iterables at a time in a round-robin fashion (via threads, or via async tasks for ``AsyncIterable`` elements).
 
         Returns:
             ``stream[U]``: Stream of all elements from upstream iterables.
@@ -817,14 +817,14 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
 
             concurrency (``int | Executor``, optional): Concurrency control:
 
-              ‣ ``1`` (default): Sequential processing.
-              ‣ ``int > 1``: Concurrent via ``concurrency`` threads or async tasks if ``into`` is async.
-              ‣ ``Executor``: Uses the provided executor (e.g., a ``ProcessPoolExecutor``), the concurrency is the number of workers.
+              â€£ ``1`` (default): Sequential processing.
+              â€£ ``int > 1``: Concurrent via ``concurrency`` threads or async tasks if ``into`` is async.
+              â€£ ``Executor``: Uses the provided executor (e.g., a ``ProcessPoolExecutor``), the concurrency is the number of workers.
 
             as_completed (``bool``, optional): Order of results:
 
-              ‣ ``False`` (default): Preserve upstream order.
-              ‣ ``True``: Yield results as they become available.
+              â€£ ``False`` (default): Preserve upstream order.
+              â€£ ``True``: Yield results as they become available.
 
         Returns:
             ``stream[U]``: Mapped upstream.
@@ -885,11 +885,7 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
             )
             assert list(enumerated_pokes) == ['#1 bulbasaur', '#2 ivysaur', '#3 venusaur', '#4 charmander', '#5 charmeleon', '#6 charizard', '#7 squirtle', '#8 wartortle', '#9 blastoise']
         """
-        if isinstance(concurrency, int):
-            validate_int(concurrency, gte=1, name="concurrency")
-        else:
-            validate_concurrency_executor(concurrency, into, fn_name="into")
-        return MapStream(self, into, concurrency, as_completed)
+        pass
 
     def observe(
         self,
@@ -919,9 +915,9 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
 
             every (``int | timedelta | None``, optional): When to emit observations:
 
-              ‣ ``None`` (default): When the elements/errors counts reach powers of 2.
-              ‣ ``int``: Periodically when ``every`` elements or errors have been emitted.
-              ‣ ``timedelta``: Periodically ``every`` time interval.
+              â€£ ``None`` (default): When the elements/errors counts reach powers of 2.
+              â€£ ``int``: Periodically when ``every`` elements or errors have been emitted.
+              â€£ ``timedelta``: Periodically ``every`` time interval.
 
             do (``Callable[[streamable.Observation], object] | AsyncFunction[streamable.Observation, object]``, optional): Callback receiving a ``streamable.Observation`` (subject, elapsed, errors, elements).
 
@@ -966,8 +962,8 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
         Args:
             until (``int | Callable[[T], object] | AsyncFunction[T, object]``): Skip control:
 
-              ‣ ``int``: Skip first ``until`` elements. Must be >= 0.
-              ‣ ``Callable[[T], object] | AsyncFunction[T, object]``: Skip until ``until(elem)`` is truthy, then yield that element and all subsequent.
+              â€£ ``int``: Skip first ``until`` elements. Must be >= 0.
+              â€£ ``Callable[[T], object] | AsyncFunction[T, object]``: Skip until ``until(elem)`` is truthy, then yield that element and all subsequent.
 
         Returns:
             ``stream[T]``: Stream of remaining upstream elements after skipping.
@@ -1002,8 +998,8 @@ class stream(Iterable[T], AsyncIterable[T], Awaitable["stream[T]"]):
         Args:
             until (``int | Callable[[T], object] | AsyncFunction[T, object]``): Stop control:
 
-              ‣ ``int``: Take first ``until`` elements. Must be >= 0.
-              ‣ ``Callable[[T], object] | AsyncFunction[T, object]``: Take until ``until(elem)`` is truthy, then stop. Matching element is not yielded.
+              â€£ ``int``: Take first ``until`` elements. Must be >= 0.
+              â€£ ``Callable[[T], object] | AsyncFunction[T, object]``: Take until ``until(elem)`` is truthy, then stop. Matching element is not yielded.
 
         Returns:
             ``stream[T]``: Stream of taken upstream elements.
@@ -1063,7 +1059,7 @@ class DownStream(stream[U], Generic[T, U]):
 
     @property
     def source(self) -> Union[Iterable, AsyncIterable, Callable]:
-        return self._upstream.source
+        pass
 
     @property
     def upstream(self) -> stream[T]:
@@ -1073,7 +1069,7 @@ class DownStream(stream[U], Generic[T, U]):
         Returns:
             ``stream[T]``: Upstream stream in the operation chain.
         """
-        return self._upstream
+        pass
 
 
 class BufferStream(DownStream[T, T]):
@@ -1088,7 +1084,7 @@ class BufferStream(DownStream[T, T]):
         self._up_to = up_to
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_buffer_stream(self)
+        pass
 
 
 class CatchStream(DownStream[T, Union[T, U]]):
@@ -1123,7 +1119,7 @@ class CatchStream(DownStream[T, Union[T, U]]):
         self._stop = stop
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_catch_stream(self)
+        pass
 
 
 class DoStream(DownStream[T, T]):
@@ -1145,7 +1141,7 @@ class DoStream(DownStream[T, T]):
         self._as_completed = as_completed
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_do_stream(self)
+        pass
 
 
 class FilterStream(DownStream[T, T]):
@@ -1156,7 +1152,7 @@ class FilterStream(DownStream[T, T]):
         self._where = where
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_filter_stream(self)
+        pass
 
 
 class FlattenStream(DownStream[Union[Iterable[T], AsyncIterable[T]], T]):
@@ -1171,7 +1167,7 @@ class FlattenStream(DownStream[Union[Iterable[T], AsyncIterable[T]], T]):
         self._concurrency = concurrency
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_flatten_stream(self)
+        pass
 
 
 class GroupStream(DownStream[T, List[T]]):
@@ -1194,7 +1190,7 @@ class GroupStream(DownStream[T, List[T]]):
         self._by = by
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_group_stream(self)
+        pass
 
 
 class MapStream(DownStream[T, U]):
@@ -1216,7 +1212,7 @@ class MapStream(DownStream[T, U]):
         self._as_completed = as_completed
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_map_stream(self)
+        pass
 
 
 class ObserveStream(DownStream[T, T]):
@@ -1238,7 +1234,7 @@ class ObserveStream(DownStream[T, T]):
         self._do = do
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_observe_stream(self)
+        pass
 
 
 class SkipStream(DownStream[T, T]):
@@ -1257,7 +1253,7 @@ class SkipStream(DownStream[T, T]):
         self._until = until
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_skip_stream(self)
+        pass
 
 
 class TakeStream(DownStream[T, T]):
@@ -1276,7 +1272,7 @@ class TakeStream(DownStream[T, T]):
         self._until = until
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_take_stream(self)
+        pass
 
 
 class ThrottleStream(DownStream[T, T]):
@@ -1293,4 +1289,4 @@ class ThrottleStream(DownStream[T, T]):
         self._per = per
 
     def accept(self, visitor: "Visitor[V]") -> V:
-        return visitor.visit_throttle_stream(self)
+        pass

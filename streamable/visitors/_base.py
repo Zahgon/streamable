@@ -30,34 +30,34 @@ class Visitor(ABC, Generic[V]):
     # fmt: on
 
     def visit_buffer_stream(self, s: "BufferStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_catch_stream(self, s: "CatchStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_do_stream(self, s: "DoStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_filter_stream(self, s: "FilterStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_flatten_stream(self, s: "FlattenStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_group_stream(self, s: "GroupStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_observe_stream(self, s: "ObserveStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_map_stream(self, s: "MapStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_skip_stream(self, s: "SkipStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_take_stream(self, s: "TakeStream") -> V:
-        return self.visit_stream(s)
+        pass
 
     def visit_throttle_stream(self, s: "ThrottleStream") -> V:
-        return self.visit_stream(s)
+        pass

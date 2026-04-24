@@ -63,18 +63,7 @@ class _BufferIterable(Iterable[Union[T, ExceptionContainer]]):
         self._stopped = False
 
     def _buffer_upstream(self) -> None:
-        elem: Union[T, ExceptionContainer]
-        self._slots.acquire()
-        while not self._stopped:
-            try:
-                elem = self.iterator.__next__()
-            except StopIteration:
-                elem = STOP_ITERATION
-                self._stopped = True
-            except Exception as e:
-                elem = ExceptionContainer(e)
-            self._buffer.put_nowait(elem)
-            self._slots.acquire()
+        pass
 
     def __iter__(self) -> Iterator[Union[T, ExceptionContainer]]:
         thread = Thread(target=self._buffer_upstream, daemon=True)
@@ -283,43 +272,16 @@ class _GroupByWithinIterable(Iterable[Union[ExceptionContainer, Tuple[U, List[T]
         self._stopped = False
 
     def _oldest_group(self) -> Tuple[U, List[T]]:
-        oldest_key = next(iter(self._groups.keys()))
-        return (oldest_key, self._groups.pop(oldest_key)[1])
+        pass
 
     def _timeout(self) -> Optional[float]:
-        if self._groups:
-            oldest_group_time = next(iter(self._groups.values()))[0]
-            timeout = oldest_group_time + self._within_seconds - time.perf_counter()
-            return max(0, timeout)
-        return None
+        pass
 
     def _puller(self) -> None:
-        elem: Union[T, ExceptionContainer]
-        self._let_pull_next.acquire()
-        while not self._stopped:
-            try:
-                elem = self.iterator.__next__()
-            except StopIteration:
-                elem = STOP_ITERATION
-                self._stopped = True
-            except Exception as e:
-                elem = ExceptionContainer(e)
-            try:
-                self._next_elem.put_nowait(elem)
-            finally:
-                del elem
-            self._let_pull_next.acquire()
+        pass
 
     def _get_next_elem(self) -> T:
-        elem = self._next_elem.get(timeout=self._timeout())
-        if elem is STOP_ITERATION:
-            raise StopIteration
-        if isinstance(elem, ExceptionContainer):
-            try:
-                raise elem.exception
-            finally:
-                del elem
-        return elem
+        pass
 
     def __iter__(self) -> Iterator[Union[ExceptionContainer, Tuple[U, List[T]]]]:
         thread = Thread(target=self._puller, daemon=True)
@@ -480,28 +442,20 @@ class _BaseObserveIterator(Iterator[T]):
 
     @property
     def _emissions(self) -> int:
-        return self._elements + self._errors
+        pass
 
     def _observation(self) -> Observation:
-        return Observation(
-            subject=self.subject,
-            elapsed=self._time_point() - self._start_point,
-            errors=self._errors,
-            elements=self._elements,
-        )
+        pass
 
     @staticmethod
     def _time_point() -> datetime.datetime:
-        return datetime.datetime.fromtimestamp(time.perf_counter())
+        pass
 
     def _activate(self) -> None:
-        self._start_point = self._time_point()
-        self._active = True
+        pass
 
     def _observe(self) -> None:
-        self._emissions_observed = self._emissions
-        with suppress(Exception):
-            self.do(self._observation())
+        pass
 
     @abstractmethod
     def _threshold(self, observed: int) -> int: ...
@@ -543,7 +497,7 @@ class PowerObserveIterator(_BaseObserveIterator[T]):
         self.base = base
 
     def _threshold(self, observed: int) -> int:
-        return self.base * observed
+        pass
 
 
 class EveryIntObserveIterator(_BaseObserveIterator[T]):
@@ -560,11 +514,7 @@ class EveryIntObserveIterator(_BaseObserveIterator[T]):
         self.every = every
 
     def _threshold(self, observed: int) -> int:
-        if not observed:
-            return 0
-        if observed == 1:
-            return self.every
-        return observed + self.every
+        pass
 
 
 class EveryIntervalObserveIterator(_BaseObserveIterator[T]):
@@ -585,23 +535,13 @@ class EveryIntervalObserveIterator(_BaseObserveIterator[T]):
         weak_self: "weakref.ReferenceType[EveryIntervalObserveIterator[T]]",
         every_seconds: float,
     ) -> None:
-        self = weak_self()
-        while self and self._active:
-            self._observe()
-            self = None
-            time.sleep(every_seconds)
-            self = weak_self()
+        pass
 
     def _activate(self) -> None:
-        super()._activate()
-        Thread(
-            target=self._observer,
-            args=(weakref.ref(self), self.every.total_seconds()),
-            daemon=True,
-        ).start()
+        pass
 
     def _threshold(self, observed: int) -> int:
-        return cast(int, float("inf"))
+        pass
 
 
 ############
@@ -693,18 +633,12 @@ class _ConcurrentMapIterable(
             self._context_manager = noop_context_manager()
 
     def _launch_task(self, elem: T) -> "Future[Union[U, ExceptionContainer]]":
-        return self._executor.submit(self.into, elem)
+        pass
 
     def _next_future(
         self,
     ) -> Optional["Future[Union[U, ExceptionContainer]]"]:
-        try:
-            elem = self.iterator.__next__()
-        except StopIteration:
-            return None
-        except Exception as e:
-            return FutureResult(ExceptionContainer(e))
-        return self._launch_task(elem)
+        pass
 
     def __iter__(self) -> Iterator[Union[U, ExceptionContainer]]:
         with self._context_manager:

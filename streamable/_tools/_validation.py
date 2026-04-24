@@ -30,16 +30,8 @@ def validate_int(integer: int, *, gte: int, name: str) -> None:
 
 
 def validate_sync_flatten_iterable(iterable: object) -> None:
-    if isinstance(iterable, Iterable):
-        return
-    if isinstance(iterable, AsyncIterable):
-        raise TypeError(
-            "async iterables flattening is only possible during async iteration"
-        )
-    raise TypeError(f"flatten expects iterables but got: {repr(iterable)}")
+    pass
 
 
 def validate_async_flatten_iterable(iterable: object) -> None:
-    if isinstance(iterable, (AsyncIterable, Iterable)):
-        return
-    raise TypeError(f"flatten expects iterables but got: {repr(iterable)}")
+    pass

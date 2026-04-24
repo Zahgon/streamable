@@ -41,96 +41,37 @@ class AsyncIteratorVisitor(Visitor[AsyncIterator[T]]):
     __slots__ = ()
 
     def visit_buffer_stream(self, s: "BufferStream[T]") -> AsyncIterator[T]:
-        return _afunctions.buffer(
-            s.upstream.accept(self),
-            s._up_to,
-        )
+        pass
 
     def visit_catch_stream(self, s: "CatchStream[T, U]") -> AsyncIterator[Union[T, U]]:
-        return _afunctions.catch(
-            s.upstream.accept(self),
-            s._errors,
-            where=s._where,
-            replace=s._replace,
-            do=s._do,
-            stop=s._stop,
-        )
+        pass
 
     def visit_do_stream(self, s: "DoStream[T]") -> AsyncIterator[T]:
-        return _afunctions.map(
-            sidify(s._effect),
-            s.upstream.accept(self),
-            concurrency=s._concurrency,
-            as_completed=s._as_completed,
-        )
+        pass
 
     def visit_filter_stream(self, s: "FilterStream[T]") -> AsyncIterator[T]:
-        return _afunctions.filter(s._where, s.upstream.accept(self))
+        pass
 
     def visit_flatten_stream(self, s: "FlattenStream[T]") -> AsyncIterator[T]:
-        return _afunctions.flatten(
-            s.upstream.accept(
-                cast(AsyncIteratorVisitor[Union[Iterable[T], AsyncIterable[T]]], self)
-            ),
-            concurrency=s._concurrency,
-        )
+        pass
 
     def visit_group_stream(self, s: "GroupStream[T]") -> AsyncIterator[T]:
-        return cast(
-            AsyncIterator[T],
-            _afunctions.group(
-                s.upstream.accept(self),
-                s._up_to,
-                within=s._within,
-                by=s._by,
-            ),
-        )
+        pass
 
     def visit_map_stream(self, s: "MapStream[U, T]") -> AsyncIterator[T]:
-        return _afunctions.map(
-            s._into,
-            s.upstream.accept(cast(AsyncIteratorVisitor[U], self)),
-            concurrency=s._concurrency,
-            as_completed=s._as_completed,
-        )
+        pass
 
     def visit_observe_stream(self, s: "ObserveStream[T]") -> AsyncIterator[T]:
-        return _afunctions.observe(
-            s.upstream.accept(self),
-            s._subject,
-            s._every,
-            s._do,
-        )
+        pass
 
     def visit_skip_stream(self, s: "SkipStream[T]") -> AsyncIterator[T]:
-        return _afunctions.skip(
-            s.upstream.accept(self),
-            until=s._until,
-        )
+        pass
 
     def visit_take_stream(self, s: "TakeStream[T]") -> AsyncIterator[T]:
-        return _afunctions.take(
-            s.upstream.accept(self),
-            until=s._until,
-        )
+        pass
 
     def visit_throttle_stream(self, s: "ThrottleStream[T]") -> AsyncIterator[T]:
-        return _afunctions.throttle(
-            s.upstream.accept(self),
-            s._up_to,
-            per=s._per,
-        )
+        pass
 
     def visit_stream(self, s: "stream[T]") -> AsyncIterator[T]:
-        if isinstance(s.source, (Iterable, AsyncIterable)):
-            return async_iter(s.source)
-        if callable(s.source):
-            if iscoroutinefunction(s.source):
-                return afn_to_aiter(
-                    cast(Callable[[], Coroutine[object, object, T]], s.source)
-                )
-            else:
-                return fn_to_aiter(s.source)
-        raise TypeError(
-            f"`source` must be Iterable or AsyncIterable or Callable but got: {s.source}"
-        )
+        pass

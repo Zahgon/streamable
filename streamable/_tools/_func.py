@@ -17,8 +17,7 @@ R = TypeVar("R")
 
 
 def _sidified(func: Callable[[T], object], arg: T) -> T:
-    func(arg)
-    return arg
+    pass
 
 
 @overload
@@ -34,18 +33,11 @@ def sidify(func: Callable[[T], object]) -> Callable[[T], T]: ...
 def sidify(
     func: Callable[[T], object],
 ) -> Callable[[T], Union[T, Coroutine[object, object, T]]]:
-    if iscoroutinefunction(func):
-
-        async def wrap(arg: T) -> T:
-            await cast(AsyncFunction[T, T], func)(arg)
-            return arg
-
-        return wrap
-    return partial(_sidified, func)
+    pass
 
 
 async def _async_call(func: Callable[[T], R], o: T) -> R:
-    return func(o)
+    pass
 
 
 @overload

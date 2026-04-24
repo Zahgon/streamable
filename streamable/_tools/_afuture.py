@@ -46,7 +46,7 @@ class FIFOFutureResults(FutureResults[T]):
         return len(self._futures)
 
     def add(self, future: "Future[T]") -> None:
-        return self._futures.append(future)
+        pass
 
     async def __anext__(self) -> T:
         return await self._futures.popleft()
@@ -65,19 +65,16 @@ class FDFOFutureResults(FutureResults[T]):
 
     @property
     def _lazy_results(self) -> "asyncio.Queue[T]":
-        if self._results is None:
-            self._results = asyncio.Queue()
-        return self._results
+        pass
 
     def __len__(self) -> int:
         return self._n_futures
 
     def _done_callback(self, future: "Future[T]") -> None:
-        self._lazy_results.put_nowait(future.result())
+        pass
 
     def add(self, future: "Future[T]") -> None:
-        future.add_done_callback(self._done_callback)
-        self._n_futures += 1
+        pass
 
     async def __anext__(self) -> T:
         result = await self._lazy_results.get()

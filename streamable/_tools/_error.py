@@ -8,19 +8,13 @@ U = TypeVar("U")
 
 
 def contained(func: Callable[[T], U], arg: T) -> Union[U, "ExceptionContainer"]:
-    try:
-        return func(arg)
-    except Exception as e:
-        return ExceptionContainer(e)
+    pass
 
 
 async def acontained(
     afunc: AsyncFunction[T, U], arg: T
 ) -> Union[U, "ExceptionContainer"]:
-    try:
-        return await afunc(arg)
-    except Exception as e:
-        return ExceptionContainer(e)
+    pass
 
 
 class ExceptionContainer(NamedTuple):
@@ -28,13 +22,13 @@ class ExceptionContainer(NamedTuple):
 
     @staticmethod
     def wrap(func: Callable[[T], U]) -> Callable[[T], Union[U, "ExceptionContainer"]]:
-        return partial(contained, func)
+        pass
 
     @staticmethod
     def awrap(
         afunc: AsyncFunction[T, U],
     ) -> AsyncFunction[T, Union[U, "ExceptionContainer"]]:
-        return partial(acontained, afunc)
+        pass
 
 
 class RaisingIterator(Iterator[T]):

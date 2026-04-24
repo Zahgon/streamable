@@ -72,11 +72,4 @@ def star(func: Callable[..., R]) -> Callable[[Tuple[object, ...]], R]:
 
         assert star(lambda a, b: a + b)((2, 5)) == 7
     """
-    if iscoroutinefunction(func):
-
-        async def astared(args: Tuple[object, ...]) -> R:
-            return await func(*args)
-
-        astared.__name__ = f"star({func.__name__})"
-        return cast(Callable[[Tuple[object, ...]], R], astared)
-    return _Star(func)
+    pass

@@ -34,9 +34,7 @@ class SyncToAsyncIterator(AsyncIterator[T]):
 
 
 def async_iter(iterator: Union[Iterable[T], AsyncIterable[T]]) -> AsyncIterator[T]:
-    if isinstance(iterator, AsyncIterable):
-        return iterator.__aiter__()
-    return SyncToAsyncIterator(iterator.__iter__())
+    pass
 
 
 class AsyncToSyncIterator(Iterator[T]):
@@ -47,13 +45,7 @@ class AsyncToSyncIterator(Iterator[T]):
         self._loop: Optional[asyncio.AbstractEventLoop] = None
 
     def _lazy_loop(self) -> asyncio.AbstractEventLoop:
-        if self._loop is None:
-            with suppress(RuntimeError):
-                self._loop = asyncio.get_event_loop()
-            if not self._loop or self._loop.is_closed():
-                self._loop = asyncio.new_event_loop()
-                asyncio.set_event_loop(self._loop)
-        return self._loop
+        pass
 
     def __next__(self) -> T:
         try:
@@ -73,7 +65,7 @@ class _FnIterator(Iterator[T]):
 
 
 def fn_to_iter(fn: Callable[[], T]) -> Iterator[T]:
-    return _FnIterator(fn)
+    pass
 
 
 class _AsyncFnAsyncIterator(AsyncIterator[T]):
@@ -87,7 +79,7 @@ class _AsyncFnAsyncIterator(AsyncIterator[T]):
 
 
 def afn_to_aiter(fn: Callable[[], Coroutine[object, object, T]]) -> AsyncIterator[T]:
-    return _AsyncFnAsyncIterator(fn)
+    pass
 
 
 class _FnAsyncIterator(AsyncIterator[T]):
@@ -101,4 +93,4 @@ class _FnAsyncIterator(AsyncIterator[T]):
 
 
 def fn_to_aiter(fn: Callable[[], T]) -> AsyncIterator[T]:
-    return _FnAsyncIterator(fn)
+    pass

@@ -69,29 +69,14 @@ class _BufferAsyncIterable(AsyncIterable[Union[T, ExceptionContainer]]):
 
     @property
     def _lazy_buffer(self) -> "asyncio.Queue[Union[T, ExceptionContainer]]":
-        if not self._buffer:
-            self._buffer = asyncio.Queue()
-        return self._buffer
+        pass
 
     @property
     def _lazy_slots(self) -> asyncio.Semaphore:
-        if not self._slots:
-            self._slots = asyncio.Semaphore(self.up_to)
-        return self._slots
+        pass
 
     async def _buffer_upstream(self) -> None:
-        elem: Union[T, ExceptionContainer]
-        await self._lazy_slots.acquire()
-        while not self._stopped:
-            try:
-                elem = await self.iterator.__anext__()
-            except StopAsyncIteration:
-                elem = STOP_ITERATION
-                self._stopped = True
-            except Exception as e:
-                elem = ExceptionContainer(e)
-            self._lazy_buffer.put_nowait(elem)
-            await self._lazy_slots.acquire()
+        pass
 
     async def __aiter__(self) -> AsyncIterator[Union[T, ExceptionContainer]]:
         task = asyncio.create_task(self._buffer_upstream())
@@ -308,57 +293,24 @@ class _GroupByWithinAsyncIterable(
         self._stopped = False
 
     def _oldest_group(self) -> Tuple[U, List[T]]:
-        oldest_key = next(iter(self._groups.keys()))
-        return (oldest_key, self._groups.pop(oldest_key)[1])
+        pass
 
     def _timeout(self) -> Optional[float]:
-        if self._groups:
-            oldest_group_time = next(iter(self._groups.values()))[0]
-            timeout = oldest_group_time + self._within_seconds - time.perf_counter()
-            return max(0, timeout)
-        return None
+        pass
 
     @property
     def _lazy_next_elem(self) -> "asyncio.Queue[Union[T, ExceptionContainer]]":
-        if not self._next_elem:
-            self._next_elem = asyncio.Queue()
-        return self._next_elem
+        pass
 
     @property
     def _lazy_let_pull_next(self) -> asyncio.Semaphore:
-        if not self._let_pull_next:
-            self._let_pull_next = asyncio.Semaphore(0)
-        return self._let_pull_next
+        pass
 
     async def _puller(self) -> None:
-        elem: Union[T, ExceptionContainer]
-        await self._lazy_let_pull_next.acquire()
-        while not self._stopped:
-            try:
-                elem = await self.iterator.__anext__()
-            except StopAsyncIteration:
-                elem = STOP_ITERATION
-                self._stopped = True
-            except Exception as e:
-                elem = ExceptionContainer(e)
-            try:
-                self._lazy_next_elem.put_nowait(elem)
-            finally:
-                del elem
-            await self._lazy_let_pull_next.acquire()
+        pass
 
     async def _get_next_elem(self) -> T:
-        elem = await asyncio.wait_for(
-            self._lazy_next_elem.get(), timeout=self._timeout()
-        )
-        if elem is STOP_ITERATION:
-            raise StopAsyncIteration
-        if isinstance(elem, ExceptionContainer):
-            try:
-                raise elem.exception
-            finally:
-                del elem
-        return elem
+        pass
 
     async def __aiter__(
         self,
@@ -569,28 +521,20 @@ class _BaseObserveAsyncIterator(AsyncIterator[T]):
 
     @property
     def _emissions(self) -> int:
-        return self._elements + self._errors
+        pass
 
     def _observation(self) -> Observation:
-        return Observation(
-            subject=self.subject,
-            elapsed=self._time_point() - self._start_point,
-            errors=self._errors,
-            elements=self._elements,
-        )
+        pass
 
     @staticmethod
     def _time_point() -> datetime.datetime:
-        return datetime.datetime.fromtimestamp(time.perf_counter())
+        pass
 
     async def _activate(self) -> None:
-        self._start_point = self._time_point()
-        self._active = True
+        pass
 
     async def _observe(self) -> None:
-        self._emissions_observed = self._emissions
-        with suppress(Exception):
-            await self.do(self._observation())
+        pass
 
     @abstractmethod
     def _threshold(self, observed: int) -> int: ...
@@ -632,7 +576,7 @@ class PowerObserveAsyncIterator(_BaseObserveAsyncIterator[T]):
         self.base = base
 
     def _threshold(self, observed: int) -> int:
-        return self.base * observed
+        pass
 
 
 class EveryIntObserveAsyncIterator(_BaseObserveAsyncIterator[T]):
@@ -649,11 +593,7 @@ class EveryIntObserveAsyncIterator(_BaseObserveAsyncIterator[T]):
         self.every = every
 
     def _threshold(self, observed: int) -> int:
-        if not observed:
-            return 0
-        if observed == 1:
-            return self.every
-        return observed + self.every
+        pass
 
 
 class EveryIntervalObserveAsyncIterator(_BaseObserveAsyncIterator[T]):
@@ -674,22 +614,13 @@ class EveryIntervalObserveAsyncIterator(_BaseObserveAsyncIterator[T]):
         weak_self: "weakref.ReferenceType[EveryIntervalObserveAsyncIterator[T]]",
         every_seconds: float,
     ) -> None:
-        self = weak_self()
-        while self and self._active:
-            await self._observe()
-            self = None
-            await asyncio.sleep(every_seconds)
-            self = weak_self()
+        pass
 
     async def _activate(self) -> None:
-        await super()._activate()
-        asyncio.create_task(
-            self._observer(weakref.ref(self), self.every.total_seconds())
-        )
-        await asyncio.sleep(0)
+        pass
 
     def _threshold(self, observed: int) -> int:
-        return cast(int, float("inf"))
+        pass
 
 
 ############
@@ -773,13 +704,7 @@ class _BaseConcurrentMapAsyncIterable(
     async def _next_future(
         self,
     ) -> Optional["Future[Union[U, ExceptionContainer]]"]:
-        try:
-            elem = await self.iterator.__anext__()
-        except StopAsyncIteration:
-            return None
-        except Exception as e:
-            return FutureResult(ExceptionContainer(e))
-        return self._launch_task(elem)
+        pass
 
     async def __aiter__(
         self,
@@ -818,12 +743,10 @@ class _AsyncConcurrentMapAsyncIterable(_BaseConcurrentMapAsyncIterable[T, U]):
         self._semaphore: Optional[asyncio.Semaphore] = None
 
     async def _semaphored(self, elem: T) -> Union[U, ExceptionContainer]:
-        self._semaphore = self._semaphore or asyncio.Semaphore(self.concurrency)
-        async with self._semaphore:
-            return await self.into(elem)
+        pass
 
     def _launch_task(self, elem: T) -> "Future[Union[U, ExceptionContainer]]":
-        return asyncio.create_task(self._semaphored(elem))
+        pass
 
 
 class AsyncConcurrentMapAsyncIterator(RaisingAsyncIterator[U]):
@@ -869,9 +792,7 @@ class _ExecutorConcurrentMapAsyncIterable(_BaseConcurrentMapAsyncIterable[T, U])
             )
 
     def _launch_task(self, elem: T) -> "Future[Union[U, ExceptionContainer]]":
-        return asyncio.get_running_loop().run_in_executor(
-            self._executor, self.into, elem
-        )
+        pass
 
 
 class ExecutorConcurrentMapAsyncIterator(RaisingAsyncIterator[U]):
@@ -921,9 +842,7 @@ class _ConcurrentFlattenAsyncIterable(AsyncIterable[Union[T, ExceptionContainer]
 
     @property
     def _lazy_executor(self) -> Executor:
-        if not self._executor:
-            self._executor = ThreadPoolExecutor(max_workers=self.concurrency)
-        return self._executor
+        pass
 
     async def __aiter__(
         self,
